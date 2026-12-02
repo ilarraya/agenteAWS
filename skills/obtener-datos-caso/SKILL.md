@@ -6,7 +6,7 @@ description:   Instrucciones para obtener los ficheros originales de un caso (lo
 # Cómo obtener los datos de un caso
 
 Los datos de un caso se encuentran en tu bucket de **Amazon S3**.
-NO TE INVENTES EL CONTENIDO DE UN CASO!
+NO TE INVENTES EL CONTENIDO DE UN CASO!!
 
 ## Dónde están los datos
 
