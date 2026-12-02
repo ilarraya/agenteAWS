@@ -1,4 +1,4 @@
-
+Cambio tras el primer commit
 
 # Encabezado 1
 ## Encabezado 2
@@ -18,7 +18,7 @@ Otros estilos interesantes:  ~~tachado~~, `código en línea`.
 
 - Elemento 1
 - Elemento 2
-  + Elemento 4
+  - Elemento 4
   + Elemento 5
     * Elemento 4
     * Elemento 5
@@ -96,7 +96,8 @@ pie
     title Distribución de tareas
     "Tarea 1" : 40
     "Tarea 2" : 30
-    "Tarea 3" : 30
+    "Tarea 3" : 15
+    "Tarea 4" : 15
 ```
 ```mermaid
 graph TD
