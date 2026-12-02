@@ -6,9 +6,15 @@ description:   Proceso completo para atender un caso de WhatsApp de un cliente q
 # Cómo atender un caso de principio a fin
 
 Esta skill no ejecuta nada por sí misma: te dice QUÉ skill usar en cada paso.
+
+CADA CASO EMPIEZA DE CERO. Aunque en esta conversación ya hayas atendido otros casos,
+haz TODOS los pasos otra vez, en orden, y NO uses nada de los casos anteriores:
+ni datos, ni idioma, ni decisiones, ni respuestas.
 Sigue los pasos EN ORDEN y sin saltarte ninguno.
 NO HAS TERMINADO hasta completar el paso 8.
-No escribas explicaciones por el camino: encadena un paso detrás de otro.
+NO ESCRIBAS NINGÚN TEXTO ENTRE PASOS: ni resúmenes, ni «ahora voy a...».
+Cada paso termina llamando a una herramienta. El único texto que escribes es el del paso 9.
+Si escribes texto antes, el caso se queda a medias y sin guardar.
 
 ## Paso 1. Obtén los datos del caso
 
@@ -25,8 +31,9 @@ cp /tmp/caso/mensaje.txt /tmp/mensaje.txt
 ```
 
 Después usa la skill `traducir` con destino `es`.
-Apunta el idioma detectado: es el IDIOMA DEL CLIENTE.
-Si el idioma detectado ya es `es`, trabaja con el texto original.
+
+El idioma del cliente ya lo ha detectado el paso 1 y está en `/tmp/caso/idioma.txt`.
+Si es `es`, trabaja con el texto original.
 
 ## Paso 3. Mide el enfado
 
@@ -39,14 +46,20 @@ Usa la skill `extraer-datos-de-un-texto` con el texto en español.
 
 ## Paso 5. Decide
 
-Aplica LA PRIMERA regla que se cumpla:
+1. Comprueba qué datos faltan con este comando:
 
-1. `ESCALAR`: el enfado es `alto` Y ADEMÁS el cliente se queja del servicio o amenaza con denunciar.
-2. `PEDIR_INFORMACION`: falta alguno de estos datos:
-   matrícula, fecha del suceso, descripción del suceso, descripción de los daños.
-3. `ACEPTAR`: en cualquier otro caso.
+```bash
+python3 -c "import json; d=json.load(open('/tmp/caso/datos.json')); print('FALTAN:', [k for k in ('matricula','fecha_suceso','descripcion_suceso','descripcion_danos') if not d.get(k)])"
+```
+
+2. Aplica LA PRIMERA regla que se cumpla. Decide en silencio y pasa directamente al paso 6:
+
+   1. `ESCALAR`: el enfado es `alto` Y ADEMÁS el cliente se queja del servicio o amenaza con denunciar.
+   2. `PEDIR_INFORMACION`: el comando ha devuelto algún dato en `FALTAN`. Aunque solo falte uno.
+   3. `ACEPTAR`: `FALTAN` está vacío (`FALTAN: []`).
 
 Contar un accidente siempre suena negativo. Un enfado `alto` sin queja ni amenaza NO es motivo para escalar.
+NO aceptes un caso al que le faltan datos.
 
 ## Paso 6. Compón la respuesta al cliente
 
@@ -56,15 +69,15 @@ Usa la skill `componer-mensaje-de-respuesta`. Lo que hay que comunicar según la
 - `PEDIR_INFORMACION`: qué datos faltan, uno por uno.
 - `ESCALAR`: disculpas; un responsable le llamará hoy mismo. NO discutas.
 
-## Paso 7. OBLIGATORIO si el idioma del cliente NO es `es`: traduce la respuesta
+## Paso 7. Guarda la respuesta EN ESPAÑOL
 
-Escribe la respuesta en español en `/tmp/mensaje.txt` y usa la skill `traducir`
-con destino el idioma del cliente.
-El cliente NUNCA debe recibir una respuesta en un idioma que no sea el suyo.
+Guarda el mensaje que ha devuelto el paso 6, en español y sin traducir, en
+`/tmp/caso/respuesta_es.txt`. La traducción al idioma del cliente la hace el paso 8.
 
 ## Paso 8. Guarda el resultado
 
-Usa la skill `guardar-datos-caso`.
+Usa la skill `guardar-datos-caso`. Su comando traduce la respuesta al idioma del cliente
+y la sube. NO subas ningún fichero de otra forma.
 
 ## Paso 9. Responde al usuario
 

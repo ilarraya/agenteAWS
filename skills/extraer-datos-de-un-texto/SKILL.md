@@ -1,49 +1,46 @@
 ---
-name:        extraer-datos
-description: Instrucciones para extraer datos del cliente
+name:          extraer-datos-de-un-texto
+description:   Instrucciones para extraer los datos de un parte (nombre, matrícula, vehículo, fecha, suceso y daños) del texto que ha escrito o dictado un cliente. Úsala siempre que tengas el texto del cliente en español y necesites sus datos.
 ---
 
+# Cómo extraer los datos del mensaje de un cliente
 
-# Cómo extraer los datos
+Esta tarea la haces TÚ leyendo el texto. No hay ningún comando que ejecutar.
+NO INVENTES NI SUPONGAS NINGÚN DATO!
 
-Vas a usar **Amazon Comprehend**.
-NO DETERMINES EL NIVEL DE ENFADO POR TU CUENTA!
+## Datos que debes extraer
 
-## Comando que debes ejecutar:
+Trabaja con el texto del cliente EN ESPAÑOL. Saca estos seis datos:
 
-1. Guarda en mensaje que quieres medir en el fichero: `/tmp/mensaje-enfado.txt`
-2. Ejecuta el comando de detección de sentimiento usando el cliente de aws, que tienes instalado en tu entorno.
+- `nombre`: cómo dice llamarse el cliente.
+- `matricula`: con el formato `1234 ABC` (cuatro cifras, un espacio y tres letras).
+- `vehiculo`: marca y modelo.
+- `fecha_suceso`: con el formato `AAAA-MM-DD`.
+- `descripcion_suceso`: qué pasó, en una frase.
+- `descripcion_danos`: qué se ha roto, en una frase.
 
-```bash
-$ aws comprehend detect-sentiment --region eu-west-1 --language-code es --text file:///tmp/mensaje-enfado.txt --query '[Sentiment,SentimentScore.Negative]' --output text
+## Reglas
+
+- Si un dato NO aparece en el texto, su valor es `null`.
+- Si la matrícula viene deletreada («ocho seis cuatro dos, erre, ese, te»), conviértela: `8642 RST`.
+- Si la fecha es relativa («ayer», «esta mañana», «el sábado»), calcúlala a partir de la
+  fecha de `/tmp/caso/meta.json`.
+- NO completes un dato con lo que te parezca probable.
+
+## Qué hacer con los datos extraídos
+
+NO ESCRIBAS LOS DATOS COMO RESPUESTA! Si los escribes como texto, el caso se queda a medias.
+
+Guarda los seis datos en el fichero `/tmp/caso/datos.json`, con tu herramienta de escritura de ficheros:
+
+```json
+{"nombre": null, "matricula": null, "vehiculo": null, "fecha_suceso": null, "descripcion_suceso": null, "descripcion_danos": null}
 ```
 
-## Salida del comando de medición de enfado
+En cuanto el fichero esté guardado, continúa con el siguiente paso del caso SIN ESCRIBIR NADA MÁS.
 
-Ese comando te informará de 2 cosas:
-- El sentimiento general del texto (POSITIVE, NEGATIVE, NEUTRAL, MIXED).
-- La puntuación de negatividad del texto (un valor entre 0 y 1).
-Ejemplos:
+## Caso que no puedas extraer nada
 
-- `NEGATIVE        0.9961031675338745`
-- `NEUTRAL         0.06006654351949692`
-- `NEGATIVE        0.6737707853317261`
-- `POSITIVE        0.0018630222184583545`
-- `MIXED           0.07402728497982025`
-
-## Como debes puntuar el nivel de enfado
-
-- Usaremos una escala con los valores: `bajo`, `medio`, `alto`
-- En función del sentimiento general del texto y del valor de negatividad, puntuaremos de la siguiente forma:
-  - Si el sentimiento es POSITIVE o NEUTRAL, el nivel de enfado será `bajo`.
-  - Si el sentimiento es MIXED, el nivel de enfado será `medio`.
-  - Si el sentimiento es NEGATIVE y la puntuación de negatividad es menor que 0.8, el nivel de enfado será `medio`.
-  - Si el sentimiento es NEGATIVE y la puntuación de negatividad es mayor o igual a 0.8, el nivel de enfado será `alto`.
-
-## Caso que se produzca un error al medir el enfado
-
-Si el comando te devuelve un error:
-- NO INTENTES MEDIR EL ENFADO POR TU CUENTA
-- Márcalo como `medio`
-- Guarda en tu memoria que hemos tenido un error al intentar medir el enfado, para luego generar un informe.
-- 
+Si el texto está vacío o no se entiende:
+- Deja los seis datos a `null`
+- Guarda en tu memoria que no se han podido extraer datos, para luego generar un informe.

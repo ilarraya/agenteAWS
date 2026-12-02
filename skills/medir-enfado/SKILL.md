@@ -1,6 +1,6 @@
 ---
-name:        medir-enfado
-description: Instrucciones para medir el nivel de enfado en un texto
+name:          medir-enfado
+description:   Instrucciones para determinar el nivel de enfado en un texto
 ---
 
 # Cómo medir el nivel de enfado en un texto
@@ -14,7 +14,7 @@ NO DETERMINES EL NIVEL DE ENFADO POR TU CUENTA!
 2. Ejecuta el comando de detección de sentimiento usando el cliente de aws, que tienes instalado en tu entorno.
 
 ```bash
-$ aws comprehend detect-sentiment --region eu-west-1 --language-code es --text file:///tmp/mensaje-enfado.txt --query '[Sentiment,SentimentScore.Negative]' --output text
+aws comprehend detect-sentiment --region eu-west-1 --language-code es --text file:///tmp/mensaje-enfado.txt --query '[Sentiment,SentimentScore.Negative]' --output text
 ```
 
 ## Salida del comando de medición de enfado
@@ -33,7 +33,7 @@ Ejemplos:
 ## Como debes puntuar el nivel de enfado
 
 - Usaremos una escala con los valores: `bajo`, `medio`, `alto`
-- En función del sentimiento general del texto y del valor de negatividad, puntuaremos de la siguiente forma:
+- En función dl sentimiento general del texto y del valor de negatividad, puntuaremos de la siguiente forma:
   - Si el sentimiento es POSITIVE o NEUTRAL, el nivel de enfado será `bajo`.
   - Si el sentimiento es MIXED, el nivel de enfado será `medio`.
   - Si el sentimiento es NEGATIVE y la puntuación de negatividad es menor que 0.8, el nivel de enfado será `medio`.
@@ -45,4 +45,3 @@ Si el comando te devuelve un error:
 - NO INTENTES MEDIR EL ENFADO POR TU CUENTA
 - Márcalo como `medio`
 - Guarda en tu memoria que hemos tenido un error al intentar medir el enfado, para luego generar un informe.
-- 
